@@ -1,0 +1,127 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace = "com.hr360.app"
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
+    
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        
+        // Enable core library desugaring
+        coreLibraryDesugaringEnabled true
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17.toString()
+    }
+
+    signingConfigs {
+       release {
+           keyAlias keystoreProperties['keyAlias']
+           keyPassword keystoreProperties['keyPassword']
+           storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+           storePassword keystoreProperties['storePassword']
+       }
+    }
+
+    defaultConfig {
+        applicationId = "com.hr360.app"
+        minSdkVersion flutter.minSdkVersion  // Required for security features
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+        
+        // Security configurations
+        multiDexEnabled true
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // Prevent reverse engineering
+        buildConfigField "boolean", "DEBUG_MODE", "false"
+        resValue "string", "app_name", "HR360"
+        
+        // Flutter rendering optimizations
+        buildConfigField "boolean", "ENABLE_SURFACE_OPTIMIZATION", "true"
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+            buildConfigField "boolean", "DEBUG_MODE", "true"
+
+            // Development optimizations
+            zipAlignEnabled false
+            crunchPngs false
+        }
+        
+        release {
+            signingConfig = signingConfigs.release
+            
+            // Enable code obfuscation and optimization
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Security settings
+            buildConfigField "boolean", "DEBUG_MODE", "false"
+            
+            // Prevent debugging
+            debuggable false
+            jniDebuggable false
+            renderscriptDebuggable false
+            
+            // Additional security
+            zipAlignEnabled true
+            crunchPngs true
+            
+            // Split APKs by ABI for smaller download size
+            // splits {
+            //     abi {
+            //         enable true
+            //         reset()
+            //         include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+            //         universalApk true
+            //     }
+            // }
+        }
+    }
+    
+    // Additional security configurations
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libjsc.so'
+    }
+}
+
+flutter {
+    source = "../.."
+}
+
+// Security dependencies
+dependencies {
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+    implementation 'androidx.multidex:multidex:2.0.1'
+    
+    // Core library desugaring for flutter_local_notifications
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+}

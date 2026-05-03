@@ -1,0 +1,78 @@
+# Chapter 7: SYSTEM ARCHITECTURE
+
+## 7.1 Architecture Diagram
+
+The system architecture of HR360 relies on a clean separation between the frontend user applications, the core operational modules, and the backend cloud services. The data flows seamlessly between these components as illustrated in the following diagram:
+
+```mermaid
+graph TD
+    %% Define Node Styles
+    classDef frontend fill:#e3f2fd,stroke:#1976d2,stroke-width:2px;
+    classDef backend fill:#fff3e0,stroke:#f57c00,stroke-width:2px;
+    classDef module fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px;
+
+    %% Frontend Layer
+    subgraph Frontend_Layer ["Frontend"]
+        APP["Flutter HR360 Application"]:::frontend
+    end
+
+    %% Modules Layer
+    subgraph Modules_Layer ["Application Modules"]
+        M_EMP["Employee Management"]:::module
+        M_LEAVE["Leave Management"]:::module
+        M_PAY["Payroll System"]:::module
+        M_MSG["Messaging System"]:::module
+        M_ANALYTICS["Analytics Dashboard"]:::module
+    end
+
+    %% Backend Services Layer
+    subgraph Backend_Layer ["Backend Services"]
+        B_AUTH(("Firebase Authentication")):::backend
+        B_DB(("Firestore Database")):::backend
+        B_FCM(("Firebase Cloud Messaging")):::backend
+    end
+
+    %% Routing logic from Frontend to Modules
+    APP -->|"Access Features"| M_EMP
+    APP -->|"Request/Approve Leave"| M_LEAVE
+    APP -->|"Generate Salaries"| M_PAY
+    APP -->|"Send Messages"| M_MSG
+    APP -->|"View Statistics"| M_ANALYTICS
+
+    %% Data flow from Modules to Backend Services
+    %% Authentication
+    APP -->|"Login/Signup Credentials"| B_AUTH
+    B_AUTH -->|"Auth Tokens"| APP
+
+    %% Database interactions
+    M_EMP <-->|"Read/Write Profiles"| B_DB
+    M_LEAVE <-->|"Update Leave Balances"| B_DB
+    M_PAY <-->|"Fetch Attendance & Save Payslips"| B_DB
+    M_ANALYTICS <-->|"Fetch Organization Data"| B_DB
+    M_MSG <-->|"Store & Retrieve Chats"| B_DB
+
+    %% Cloud Messaging Triggers
+    M_MSG -.->|"Trigger Push Notification"| B_FCM
+    B_FCM -.->|"Deliver Alert"| APP
+```
+
+## 7.2 Architecture Explanation
+
+The proposed architecture of the HR360 platform adopts an agile, cloud-based framework divided into three distinct operational layers. This design ensures flexibility, secure data management, and real-time synchronization across different devices.
+
+### 1. Frontend: Flutter HR360 Application
+The frontend represents the client-facing side of the platform, built using the Flutter UI framework. A single Dart codebase is used to compile applications for mobile (Android/iOS) and web interfaces. Whether the user is an employee logging their attendance from a smartphone or an administrator viewing reports on a desktop, the Flutter application acts as the gateway to all system interactions. It is responsible for rendering the UI, managing local state, and capturing user inputs securely.
+
+### 2. Modules
+The business logic of the system is strictly compartmented into specific functioning modules to ensure maintainability:
+*   **Employee Management:** Handles data onboarding, personal profile updates, and the maintenance of employee records. 
+*   **Leave Management:** Manages dynamic policies, automatically calculates leave accruals, and drives the hierarchical request/approval workflow.
+*   **Payroll System:** Computes automated monthly salaries by integrating attendance data, leave penalties, and tax configurations logically deduced from the employee profile.
+*   **Messaging System:** Acts as the internal communication hub for the organization, allowing both direct one-to-one chats and department-wide notices.
+*   **Analytics Dashboard:** Operates as a visualization engine, securely fetching granular system data to map workforce trends, talent distribution, and organizational performance metrics in real-time.
+
+### 3. Backend Services
+To bypass the limitations and cost of legacy on-premise servers, HR360 completely offloads its data hosting and secure networking to Google's serverless infrastructure:
+*   **Firebase Authentication:** Handles secure user onboarding and generates unique authentication tokens. It guarantees that the system restricts data access strictly based on the authenticated user's assigned role (e.g., Administrator or standard Employee).
+*   **Firestore Database:** Serves as the primary, high-performance NoSQL database for the entire application. It acts as the "single source of truth," instantly synchronizing data across the platform. For example, when the Payroll Module records a salary payout, it is securely saved into Firestore, and the Employee Management module instantly reflects the updated financial data.
+*   **Firebase Cloud Messaging (FCM):** When urgent system events occur—such as an administrator pushing an organizational announcement through the Messaging System—FCM operates as a secure intermediary payload deliverer. It wakes up the target user's mobile device and delivers a real-time push notification, ensuring no critical communication is missed.

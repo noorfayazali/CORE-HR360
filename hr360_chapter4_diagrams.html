@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR360 - Chapter 4 UML Diagrams</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .diagram-box {
+            background-color: white;
+            padding: 30px;
+            margin-bottom: 50px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #5c6bc0;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        .instructions {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="instructions">
+            <h2>HR360 UML Diagrams Viewer</h2>
+            <p><strong>How to save these images:</strong> Right-click on any diagram below and select <strong>"Save
+                    Image As"</strong> or use a snipping tool to capture them directly into your Word report.</p>
+        </div>
+
+        <div class="diagram-box">
+            <h2>Fig 1: System Architecture Diagram</h2>
+            <div class="mermaid">
+                graph TD
+                UI[Presentation Layer: Flutter GUI] --> Auth[Firebase Authentication]
+                Auth --> AppLogic[Application Logic Layer: Dart Services]
+
+                AppLogic --> |HR & Employee Actions| EntMod(Enterprise Module)
+                AppLogic --> |Student Actions| ColMod(College Module)
+
+                EntMod --> Firestore[(Firebase Cloud Firestore: Primary NoSQL)]
+                ColMod --> Firestore
+
+                ColMod -.->|REST API Call| AILayer{Generative AI: Gemini/Grok API}
+                EntMod -.->|REST API Call| AILayer
+
+                AILayer -.->|Analyzed Results| Firestore
+
+                Firestore --> |Background Sync| SQLite[(SQLite: Local Offline Cache)]
+                SQLite --> |Restores Data| UI
+            </div>
+        </div>
+
+        <div class="diagram-box">
+            <h2>Fig 2: Full System Use Case Diagram</h2>
+            <div class="mermaid">
+                flowchart LR
+                HR(("Admin / HR<br>Professional"))
+                Emp(("Corporate<br>Employee"))
+                Stu(("College<br>Student"))
+
+                subgraph "HR360 Enterprise Module"
+                UC1(["Manage Employee Lifecycle"])
+                UC2(["Configure Institutional Leave Policies"])
+                UC3(["Run Automated Payroll & LOP"])
+                UC12(["Upload Candidate Resumes for AI Screening"])
+                UC13(["Manage AI Video Interviews"])
+                UC4(["Mark Daily Attendance"])
+                UC5(["Apply for Dynamic Leave"])
+                UC6(["Access Secure Digital Payslips"])
+                UC7(["View Internal Notice Board"])
+                end
+
+                subgraph "HR360 College Module"
+                UC8(["Upload Resume & Job Description"])
+                UC9(["View AI ATS Match Score"])
+                UC10(["Execute AI Mock Interview (Voice/Text)"])
+                UC11(["Analyze Placement Readiness Report"])
+                end
+
+                HR --> UC1
+                HR --> UC2
+                HR --> UC3
+                HR --> UC12
+                HR --> UC13
+
+                Emp --> UC4
+                Emp --> UC5
+                Emp --> UC6
+                Emp --> UC7
+
+                Stu --> UC8
+                Stu --> UC9
+                Stu --> UC10
+                Stu --> UC11
+            </div>
+        </div>
+
+        <div class="diagram-box">
+            <h2>Fig 3: Leave Management & Autocalculated LOP Flowchart</h2>
+            <div class="mermaid">
+                flowchart TD
+                A[Employee Requests Categorized Leave] --> B{Validations Check}
+                B -- Valid Request --> C[Write Leave to Database as Pending]
+                B -- Exceeds Active Balance --> D[Calculate Required LWP/LOP Days]
+                D --> C
+
+                C --> E[HR Administrator Notification Payload]
+                E --> F{HR Reviews Request}
+
+                F -- Approved --> G[Update Individual Leave Ledger]
+                G --> H[Deduct Available Balance]
+                H --> I[Trigger LOP Integers to Payroll Engine If Any]
+
+                F -- Rejected --> J[Mark Status as Rejected]
+                J --> K[Append HR Rationale/Reasoning]
+
+                I --> L([End Workflow])
+                K --> L
+            </div>
+        </div>
+
+        <div class="diagram-box">
+            <h2>Fig 4: Sequence Diagram for College ATS Resume Analysis</h2>
+            <div class="mermaid">
+                sequenceDiagram
+                participant Student
+                participant CollegeDashboard as Flutter Frontend
+                participant PlacementService as Dart Logic Layer
+                participant Gemini as Google AI Engine
+                participant Firestore as Cloud Database
+
+                Student->>CollegeDashboard: Uploads Resume (PDF/DOCX) & Pastes Job Description
+                CollegeDashboard->>PlacementService: analyzeResume(userId, filePath, jobDescription)
+
+                PlacementService->>PlacementService: _extractTextFromDocument()
+
+                PlacementService->>Gemini: POST JSON (Extracted Text + JD + Role)
+                Note over Gemini: AI Semantically Contextualizes Both Inputs
+                Gemini-->>PlacementService: Return JSON Array (Score %, Missing Skills, Structural Fixes)
+
+                PlacementService->>Firestore: INSERT Document ('ats_resumes', atsData)
+                Firestore-->>PlacementService: Confirm Successful Write
+
+                PlacementService-->>CollegeDashboard: Return Actionable ATS Data Object
+                CollegeDashboard-->>Student: Render Visual Dashboard (Scores & Actionable Feedback)
+            </div>
+        </div>
+
+        <div class="diagram-box">
+            <h2>Fig 5: Firebase NoSQL Document Structure Visualization</h2>
+            <div class="mermaid">
+                classDiagram
+                class Users {
+                «Collection»
+                +String userId (UID)
+                +String email
+                +String role (Admin, HR, Employee, Student)
+                +Timestamp createdAt
+                }
+
+                class Employees {
+                «Collection»
+                +String employeeId (Matches userId)
+                +String department
+                +String designation
+                +Double baseSalary
+                +Map activeAllowances
+                }
+
+                class Leave_Ledger {
+                «Collection»
+                +String employeeId (Foreign UID)
+                +String leaveType (Casual, Sick, Earned)
+                +String status (Pending, Approved, LOP)
+                +Int totalDaysRequested
+                }
+
+                class Payroll {
+                «Collection»
+                +String employeeId (Foreign UID)
+                +Double netPayCalculated
+                +Int lwpDaysDetected
+                +Timestamp finalPaymentDate
+                }
+
+                class ATS_Analysis {
+                «Collection»
+                +String studentId (Foreign UID)
+                +String targetJobRole
+                +Double matchPercentage
+                +Array missingKeywords
+                +Array brokenPortfolioLinks
+                }
+
+                class Mock_Interviews {
+                «Collection»
+                +String studentId (Foreign UID)
+                +Int difficultyLevel (1-4)
+                +String interviewMode (Voice, Text)
+                +Map qualitativeFeedback
+                }
+
+                Users "1" *-- "1" Employees : defines role
+                Employees "1" --> "*" Leave_Ledger : requests
+                Employees "1" --> "*" Payroll : receives
+                Users "1" *-- "*" ATS_Analysis : executes
+                Users "1" *-- "*" Mock_Interviews : practices
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Mermaid.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <script>
+        // Initialize Mermaid configuring it to render svg images
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            fontFamily: 'Arial, sans-serif'
+        });
+    </script>
+</body>
+
+</html>

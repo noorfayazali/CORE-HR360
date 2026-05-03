@@ -1,0 +1,63 @@
+WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize security services
+  await _initializeServices();
+  
+  runApp(const HR360App());
+}
+=======
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final authService = AuthService();
+  await authService.initialize();
+
+  runApp(HR360App(authService: authService));
+}
+>>>>>>> REPLACE
+
+<<<<<<< SEARCH
+class HR360App extends StatelessWidget {
+  const HR360App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (context) {
+        final authService = AuthService();
+        // Initialize auth service
+        authService.initialize();
+        return authService;
+      },
+      child: MaterialApp(
+        title: 'HR360 - Complete HR Management System',
+        debugShowCheckedModeBanner: false,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.system,
+        home: const AuthWrapper(),
+      ),
+    );
+  }
+}
+=======
+class HR360App extends StatelessWidget {
+  final AuthService authService;
+
+  const HR360App({super.key, required this.authService});
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<AuthService>.value(
+      value: authService,
+      child: MaterialApp(
+        title: 'HR360 - Complete HR Management System',
+        debugShowCheckedModeBanner: false,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: ThemeMode.system,
+        home: const AuthWrapper(),
+      ),
+    );
+  }
+}

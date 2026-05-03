@@ -1,0 +1,52 @@
+flowchart TD
+    %% 1. Devices and Local Apps
+    HR_Admin_Device["HR Admin Device"]
+    Employee_Device["Employee Device"]
+    Candidate_Device["Candidate Device"]
+    
+    %% Local Databases
+    AdminDB[("SQLite Local DB")]
+    EmpDB[("SQLite Local DB")]
+    CanDB[("SQLite Local DB")]
+
+    HR_Admin_Device -- "Local Sync" --> AdminDB
+    Employee_Device -- "Local Sync" --> EmpDB
+    Candidate_Device -- "Local Sync" --> CanDB
+
+    %% 2. The Cloud Backend
+    subgraph Firebase ["Firebase Cloud Backend"]
+        Cloud_Functions["Cloud Functions<br>(API Gateway & Security)"]
+        Firestore[("Cloud Firestore<br>(NoSQL DB)")]
+        FirebaseAuth[("Firebase Auth<br>(Security)")]
+        FCM[("Cloud Messaging<br>(FCM)")]
+
+        Cloud_Functions --> Firestore
+        Cloud_Functions --> FirebaseAuth
+        Cloud_Functions --> FCM
+    end
+
+    %% Network Connections bypassing SQLite entirely
+    HR_Admin_Device -- "HTTPS / WSS" ---> Cloud_Functions
+    Employee_Device -- "HTTPS / WSS" ---> Cloud_Functions
+    Candidate_Device -- "HTTPS / WSS" ---> Cloud_Functions
+
+    %% 3. External APIs
+    Google_Generative_AI{"Google Generative AI<br/>(Gemini)"}
+    Google_ML_Kit{"Google ML Kit<br/>(Face/Image Rec)"}
+
+    %% Network Connections bypassing Firebase Auth entirely
+    Cloud_Functions -. "Secure API Call" .-> Google_Generative_AI
+    Cloud_Functions -. "Secure API Call" .-> Google_ML_Kit
+
+    %% Visual Styling
+    classDef device fill:#d0ddec,stroke:#4a6591,stroke-width:2px,color:#000;
+    classDef db fill:#cbe2c8,stroke:#367246,stroke-width:2px,color:#000;
+    classDef func fill:#fae9da,stroke:#cb6531,stroke-width:2px,color:#000;
+    classDef ai fill:#e4ccfb,stroke:#55318d,stroke-width:2px,color:#000;
+    classDef cloud fill:#fcf3e6,stroke:#d49832,stroke-width:2px,color:#000;
+
+    class HR_Admin_Device,Employee_Device,Candidate_Device device;
+    class AdminDB,EmpDB,CanDB,Firestore,FirebaseAuth,FCM db;
+    class Cloud_Functions func;
+    class Google_Generative_AI,Google_ML_Kit ai;
+    class Firebase cloud;

@@ -1,0 +1,125 @@
+---
+title: HR360 System Architecture
+---
+flowchart TD
+    %% Styling and Shapes for Clean Minimalist Look
+    classDef default fill:#FFFFFF,stroke:#000000,stroke-width:1.5px,color:#000000,font-size:14px;
+    classDef boundary fill:none,stroke:#000000,stroke-width:1.5px,stroke-dasharray: 5 5;
+    classDef database fill:#FFFFFF,stroke:#000000,stroke-width:1.5px;
+
+    %% 1. USER LAYER
+    subgraph L1 ["USER LAYER"]
+        U1[Enterprise Employee / Manager]
+        U2[College Student Candidate]
+        U3[HR / System Admin]
+    end
+
+    %% 2. WEB APPLICATION LAYER
+    subgraph L2 ["WEB APPLICATION LAYER"]
+        Auth[Authentication & Role-Based Access Control Module]
+        Gateway[API Gateway / Controller]
+        Main[Main Application Module]
+    end
+
+    %% User Connections
+    U1 --> Auth
+    U2 --> Auth
+    U3 --> Auth
+
+    Auth --> Gateway
+    Gateway --> Main
+
+    %% 3. APPLICATION MODULES
+    subgraph L3 ["APPLICATION MODULES"]
+        M1[Employee & Training]
+        M2[Attendance & Timesheet]
+        M3[Leave Management]
+        M4[Payroll System]
+        M5[Task & To-Do]
+        M6[Messaging System]
+        M7[Helpdesk & Ticketing]
+        M8[Performance Management]
+        M9[AI Recruitment]
+        M10[Analytics & Reports]
+        M11[Placement Dashboard]
+        M12[ATS Resume Analyzer]
+        M13[Mock Interviews]
+    end
+
+    %% Main Module to App Modules
+    Main --> M1
+    Main --> M2
+    Main --> M3
+    Main --> M4
+    Main --> M5
+    Main --> M6
+    Main --> M7
+    Main --> M8
+    Main --> M9
+    Main --> M10
+    Main --> M11
+    Main --> M12
+    Main --> M13
+
+    %% 4. CORE SERVICES LAYER
+    subgraph L4 ["CORE SERVICES LAYER"]
+        CS1[Authentication Engine]
+        CS2[Notification Service]
+        CS3[Logging Service]
+        CS4[UI Theme Engine]
+        CS5[AI Processing Service]
+        CS6[Video & Voice Processing]
+    end
+
+    %% App Modules to Core Services (Mapped horizontally to guarantee 0 crossing lines)
+    M1 --> CS1
+    M2 --> CS1
+    M3 --> CS2
+    M4 --> CS2
+    M5 --> CS3
+    M6 --> CS3
+    M7 --> CS4
+    M8 --> CS4
+    M9 --> CS5
+    M10 --> CS5
+    M11 --> CS5
+    M12 --> CS5
+    M13 --> CS6
+
+    %% 5. DATA ACCESS LAYER
+    subgraph L5 ["DATA ACCESS LAYER"]
+        DAL[Data Access Layer]
+    end
+
+    %% 7. EXTERNAL SERVICES
+    subgraph L7 ["EXTERNAL SERVICES"]
+        EX1[External APIs]
+        EX2[Google ML Kit]
+        EX3[Firebase AI / LLM API]
+    end
+
+    %% Core Services to DAL and External Services (Mapped to avoid any crossings)
+    CS1 --> DAL
+    CS2 --> DAL
+    CS3 --> DAL
+    CS4 --> DAL
+    CS5 --> DAL
+    CS6 --> DAL
+
+    CS4 --> EX1
+    CS5 --> EX2
+    CS6 --> EX3
+
+    %% 6. DATABASES
+    subgraph L6 ["DATABASES"]
+        DB1[(SQLite Local Database)]
+        DB2[(Firebase Database)]
+    end
+
+    %% DAL to Databases
+    DAL --> DB1
+    DAL --> DB2
+
+    %% Applying Boundary Styles
+    class L1,L2,L3,L4,L5,L6,L7 boundary;
+    class DB1,DB2 database;

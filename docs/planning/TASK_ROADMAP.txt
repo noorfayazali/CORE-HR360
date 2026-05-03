@@ -1,0 +1,199 @@
+HR360 - PRIORITIZED TASK ROADMAP (Deadline: Jan 3, 2026)
+================================================================
+
+PRIORITY 1: CRITICAL FIXES & CLEANUP (Days 1-2: Dec 21-22)
+----------------------------------------------------------
+[CRITICAL] Remove Duplicate Files
+  - lib/screens/employees/ has 3 duplicate versions (employees_screen_complete.dart, employees_screen_final.dart)
+  - lib/screens/leaves/ has duplicate (leaves_screen_fixed.dart)
+  - ACTION: Delete duplicates, keep only the main working version
+  - IMPACT: Prevents confusion, reduces build size
+
+[CRITICAL] Complete Performance Module (Currently Mock)
+  - Current: Only shows 3 hardcoded cards with fake progress bars
+  - REQUIRED: 
+    * Performance review form (Manager can create reviews)
+    * Goal setting & tracking
+    * Employee self-assessment
+    * Performance history view
+    * Database integration (performance table exists)
+  - ROLE COVERAGE: Admin/HR (create reviews), Employee (view/self-assess)
+
+[HIGH] Fix Training Module (Currently Stub)
+  - lib/screens/training/ has only 1 file
+  - REQUIRED:
+    * Training course catalog
+    * Enrollment system
+    * Progress tracking
+    * Certificate generation
+  - ROLE COVERAGE: Admin (manage courses), Employee (enroll/complete)
+
+[HIGH] Fix Reports Module (Currently Stub)
+  - lib/screens/reports/ has only 1 file
+  - REQUIRED:
+    * Attendance reports (already in AttendanceService)
+    * Payroll reports (already in PayrollService)
+    * Leave reports
+    * Employee reports
+    * Export to PDF/CSV
+  - ROLE COVERAGE: Admin/HR only
+
+
+PRIORITY 2: ROLE-BASED FEATURE VERIFICATION (Days 3-5: Dec 23-25)
+------------------------------------------------------------------
+[ADMIN ROLE] Verify All Admin Features Work
+  ✓ Employee Management (Add/Edit/Delete) - VERIFIED
+  ✓ Payroll Processing - VERIFIED
+  ✓ Attendance Management - VERIFIED
+  ✓ AI Recruitment - VERIFIED
+  ✓ Leave Approval - VERIFIED
+  ⚠ Performance Reviews - NEEDS IMPLEMENTATION
+  ⚠ Training Management - NEEDS IMPLEMENTATION
+  ⚠ Reports Generation - NEEDS IMPLEMENTATION
+  ✓ User Management (via UnifiedDatabaseService)
+
+[HR ROLE] Verify All HR Features Work
+  ✓ Recruitment (AI Resume + Video Interview) - VERIFIED
+  ✓ Leave Management - VERIFIED
+  ✓ Attendance Monitoring - VERIFIED
+  ⚠ Performance Reviews - NEEDS IMPLEMENTATION
+  ⚠ Training Coordination - NEEDS IMPLEMENTATION
+  ✓ Employee Onboarding (Add Employee) - VERIFIED
+
+[EMPLOYEE ROLE] Verify All Employee Features Work
+  ✓ View Own Profile - VERIFIED
+  ✓ Clock In/Out (Attendance) - VERIFIED
+  ✓ Apply for Leave - VERIFIED
+  ✓ View Payslips - VERIFIED
+  ✓ View Attendance History - VERIFIED
+  ⚠ View Performance Reviews - NEEDS IMPLEMENTATION
+  ⚠ Enroll in Training - NEEDS IMPLEMENTATION
+  ✓ Dashboard Stats - VERIFIED
+
+
+PRIORITY 3: POLISH & INTEGRATION (Days 6-8: Dec 26-28)
+------------------------------------------------------
+[MEDIUM] Enhance Dashboard for Each Role
+  - Admin: Show pending approvals, recent activities, system stats
+  - HR: Show recruitment pipeline, pending leaves, attendance alerts
+  - Employee: Show upcoming leaves, recent payslips, training progress
+  - Current: Dashboard exists but may need role-specific widgets
+
+[MEDIUM] Notification System Enhancement
+  - Current: NotificationsService exists but only in-app
+  - ENHANCE: Add push notifications for:
+    * Leave approval/rejection
+    * Payslip generation
+    * Performance review completion
+    * Training enrollment confirmation
+
+[MEDIUM] Settings & Profile Completion
+  - Settings screen exists (6473 bytes)
+  - VERIFY: Theme switching, notification preferences, password change
+  - Profile screen exists
+  - VERIFY: Edit profile, upload photo, change password
+
+[LOW] Advanced Features (If Time Permits)
+  - AI Chatbot (currently stub - 732 bytes)
+  - Advanced Analytics (currently stub - 588 bytes)
+  - Wellness Program (currently stub - 329 bytes)
+  - Todo Management (exists - 2706 bytes, verify functionality)
+
+
+PRIORITY 4: TESTING & VALIDATION (Days 9-11: Dec 29-31)
+-------------------------------------------------------
+[CRITICAL] End-to-End Testing by Role
+  - Create test users for Admin, HR, Employee
+  - Test complete workflows:
+    * Admin: Hire employee → Process payroll → Approve leave → Review performance
+    * HR: Screen resume → Schedule interview → Onboard candidate
+    * Employee: Clock in → Apply leave → View payslip → Complete training
+
+[CRITICAL] Cross-Platform Testing
+  - Windows (Primary development platform) - VERIFIED
+  - Web (Magic Links feature requires web deployment)
+  - Android (Email mailto requires AndroidManifest query)
+  - iOS (If applicable)
+
+[HIGH] Database Migration Testing
+  - Current version: 7
+  - Test upgrade from older versions
+  - Verify all tables and columns exist
+  - Test data integrity after migration
+
+[MEDIUM] Performance Testing
+  - Test with 100+ employees
+  - Test with 1000+ attendance records
+  - Verify UI remains responsive
+  - Check database query performance
+
+
+PRIORITY 5: DOCUMENTATION & DEPLOYMENT (Days 12-13: Jan 1-3)
+------------------------------------------------------------
+[HIGH] User Documentation
+  - Admin guide (how to manage system)
+  - HR guide (recruitment & employee management)
+  - Employee guide (daily usage)
+  - Installation guide
+
+[HIGH] Technical Documentation
+  - Architecture overview
+  - Database schema
+  - API/Service documentation
+  - Deployment instructions
+
+[MEDIUM] Deployment Preparation
+  - Web: Deploy to Vercel/Netlify for Magic Links
+  - Desktop: Create Windows installer
+  - Mobile: Prepare APK for Android
+  - Configure environment variables
+
+[LOW] Demo Data & Presentation
+  - Create sample data for demo
+  - Prepare presentation slides
+  - Record demo video (optional)
+
+
+QUICK WINS (Can be done anytime)
+---------------------------------
+✓ Fix SQLite Windows hang issue - COMPLETED
+✓ Fix email mailto Chrome tab issue - COMPLETED
+✓ Add Magic Links for candidate interviews - COMPLETED
+✓ Fix database schema mismatches - COMPLETED
+⚠ Remove unused imports (run flutter analyze)
+⚠ Fix remaining deprecation warnings
+⚠ Add loading states to all async operations
+⚠ Add error handling to all database operations
+
+
+ESTIMATED TIME BREAKDOWN
+-------------------------
+Priority 1 (Critical): 2 days
+Priority 2 (Role Verification): 3 days
+Priority 3 (Polish): 3 days
+Priority 4 (Testing): 3 days
+Priority 5 (Documentation): 2 days
+TOTAL: 13 days (Fits within Dec 21 - Jan 3 timeline)
+
+
+DAILY SCHEDULE SUGGESTION
+--------------------------
+Dec 21-22: Performance + Training modules
+Dec 23-24: Reports module + Role verification
+Dec 25: Christmas (light work - cleanup & testing)
+Dec 26-27: Dashboard enhancement + Notifications
+Dec 28: Settings & Profile polish
+Dec 29-30: End-to-end testing
+Dec 31: Cross-platform testing
+Jan 1: Documentation
+Jan 2: Deployment preparation
+Jan 3: Final review & demo prep
+
+
+NOTES
+-----
+- Payroll, Attendance, Leaves, AI Recruitment are PRODUCTION READY
+- Employee Management is FUNCTIONAL but has duplicate files
+- Performance, Training, Reports need FULL IMPLEMENTATION
+- All database services are in place, just need UI screens
+- Focus on completing missing modules before adding new features

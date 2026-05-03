@@ -1,0 +1,98 @@
+---
+title: System Architecture
+---
+flowchart TD
+    %% Base styling
+    classDef default fill:#FFFFFF,stroke:#000000,stroke-width:1.5px,color:#000000,font-size:14px;
+    classDef dashedBox fill:none,stroke:#000000,stroke-width:1.5px,stroke-dasharray: 5 5;
+    classDef techBox fill:#F9F9F9,stroke:#000000,stroke-width:2px,color:#000000,font-weight:bold;
+    classDef database fill:#FFFFFF,stroke:#000000,stroke-width:1.5px,shape:cylinder;
+    
+    %% Ultimate invisible class for topological balancing
+    classDef ghostType fill:none,stroke:none,stroke-width:0px,color:transparent;
+
+    %% 2. USER LAYER (centered)
+    subgraph L1 ["USER LAYER"]
+        direction LR
+        U1[Enterprise Employee / Manager]
+        U2[College Student Candidate]
+        U3[HR / System Admin]
+    end
+
+    %% 3. ACCESS CONTROL (centered)
+    RBAC[Role-Based Access Control Module]
+
+    %% 4. WEB APPLICATION SERVER (centered)
+    WebApp["Web Application Server
+    (Authentication Module + Dashboard inside)"]
+
+    %% 5. APPLICATION MODULES (centered horizontal row)
+    subgraph L2 ["APPLICATION MODULES"]
+        direction LR
+        M1[Attendance]
+        M2[Leave Management]
+        M3[Payroll]
+        M4[Messaging]
+        M5[Helpdesk]
+        M6[Performance Management]
+        M7[Analytics]
+        M8[Placement Dashboard]
+        M9[Resume Analyzer]
+        M10[Mock Interviews]
+        M11[Employee & Training]
+        M12[AI Recruitment]
+    end
+
+    %% 6. DATA ACCESS LAYER (centered)
+    DAL[Data Access Layer]
+
+    %% 7. DATABASES (centered)
+    subgraph L3 ["DATABASES"]
+        direction LR
+        DB1[(SQLite Database)]
+        DB2[(Firebase Database)]
+    end
+
+    %% 8. BACKEND TECHNOLOGIES (centered bottom)
+    Tech["BACKEND TECHNOLOGIES: Node.js | Express.js | React.js | Firebase"]
+
+    %% ==========================================
+    %% STRICT VERTICAL TRUNK FLOW 
+    %% ==========================================
+    L1 --> RBAC
+    RBAC --> WebApp
+    WebApp --> L2
+    L2 --> DAL
+    DAL --> L3
+    L3 --> Tech
+
+    %% 9. EXTERNAL SERVICES (RIGHT SIDE ONLY)
+    subgraph L4 ["EXTERNAL SERVICES"]
+        direction TB
+        Ext1[Google ML Kit]
+        Ext2[Firebase AI / LLM API]
+    end
+    M12 --> L4
+
+    %% ==========================================
+    %% TOPOLOGICAL BALANCE TO COUNTERWEIGHT THE TRUNK
+    %% ==========================================
+    %% An identical invisible structure to L4 is linked to the left of the modules.
+    %% This 100% forces the Dagre algorithm to push the central trunk perfectly to dead-center geometry!
+    subgraph L_Ghost [" "]
+        direction TB
+        G1[Google ML Kit]
+        G2[Firebase AI / LLM API]
+    end
+    M1 ~~~ L_Ghost
+
+    %% Applying visible styles
+    class L1,L2,L3,L4 dashedBox;
+    class DB1,DB2 database;
+    class Tech techBox;
+    
+    %% Completely hide the balance structure to prevent rendering artifacts
+    class L_Ghost,G1,G2 ghostType;
+    style L_Ghost fill:none,stroke:none,stroke-width:0px,color:transparent;
+    style G1 fill:none,stroke:none,stroke-width:0px,color:transparent;
+    style G2 fill:none,stroke:none,stroke-width:0px,color:transparent;

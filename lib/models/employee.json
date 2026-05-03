@@ -1,0 +1,18 @@
+{
+  "id": "1",
+  "email": "user@example.com",
+  "firstName": "John",
+  "lastName": "Doe",
+  "position": "Software Engineer",
+  "department": "Engineering",
+  "phoneNumber": "+1234567890",
+  "createdAt": "2023-01-01",
+  "updatedAt": "2023-01-01",
+  "gender": "Male",
+  "maritalStatus": "Single",
+  "address": "123 Main St, Anytown, USA",
+  "city": "Anytown",
+  "state": "CA",
+  "postalCode": "12345",
+  "country": "USA"
+}
